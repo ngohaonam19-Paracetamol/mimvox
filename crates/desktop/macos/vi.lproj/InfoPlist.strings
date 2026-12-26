@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Mimvox ghi âm giọng nói của bạn từ micro bạn chọn để tạo mô hình giọng nói.";
+"NSLocalNetworkUsageDescription" = "Mimvox kết nối tới Mimvox trên các máy tính khác của bạn để tạo giọng đọc hỗ trợ.";

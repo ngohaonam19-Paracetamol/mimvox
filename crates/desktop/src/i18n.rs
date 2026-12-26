@@ -21,13 +21,14 @@ pub enum Lang {
     Pl,
     Id,
     Cs,
+    Vi,
 }
 
 /// settings.json key of the chosen language.
 pub const SAVED_KEY: &str = "ui_language";
 
 impl Lang {
-    pub const ALL: [Lang; 16] = [
+    pub const ALL: [Lang; 17] = [
         Lang::En,
         Lang::Uk,
         Lang::Ru,
@@ -44,6 +45,7 @@ impl Lang {
         Lang::Pl,
         Lang::Id,
         Lang::Cs,
+        Lang::Vi,
     ];
 
     pub fn code(self) -> &'static str {
@@ -64,6 +66,7 @@ impl Lang {
             Lang::Pl => "pl",
             Lang::Id => "id",
             Lang::Cs => "cs",
+            Lang::Vi => "vi",
         }
     }
 
@@ -85,6 +88,7 @@ impl Lang {
             Lang::Pl => "Polski",
             Lang::Id => "Bahasa Indonesia",
             Lang::Cs => "Čeština",
+            Lang::Vi => "Tiếng Việt",
         }
     }
 
@@ -106,6 +110,7 @@ impl Lang {
             Lang::Pl => include_bytes!("../assets/flags/pl.png"),
             Lang::Id => include_bytes!("../assets/flags/id.png"),
             Lang::Cs => include_bytes!("../assets/flags/cs.png"),
+            Lang::Vi => include_bytes!("../assets/flags/vi.png"),
         }
     }
 
@@ -127,6 +132,7 @@ impl Lang {
             Lang::Pl => include_str!("../locales/pl.json"),
             Lang::Id => include_str!("../locales/id.json"),
             Lang::Cs => include_str!("../locales/cs.json"),
+            Lang::Vi => include_str!("../locales/vi.json"),
         }
     }
 
@@ -162,7 +168,7 @@ impl Lang {
     fn grouped(self, n: u64) -> String {
         let separator = match self {
             Lang::En | Lang::Ja | Lang::ZhHans | Lang::Ko | Lang::Hi => ',',
-            Lang::De | Lang::Es | Lang::It | Lang::PtBr | Lang::Tr | Lang::Id => '.',
+            Lang::De | Lang::Es | Lang::It | Lang::PtBr | Lang::Tr | Lang::Id | Lang::Vi => '.',
             Lang::Uk | Lang::Ru | Lang::Fr | Lang::Pl | Lang::Cs => '\u{a0}',
         };
         let digits = n.to_string();
@@ -557,6 +563,7 @@ mod tests {
         assert_eq!([0, 1, 2].map(|n| Lang::Fr.plural(n)), ["one", "one", "other"]);
         assert_eq!([0, 1, 2].map(|n| Lang::En.plural(n)), ["other", "one", "other"]);
         assert_eq!([1, 2].map(|n| Lang::Ja.plural(n)), ["other", "other"]);
+        assert_eq!([0, 1, 2].map(|n| Lang::Vi.plural(n)), ["other", "other", "other"]);
     }
 
     #[test]
@@ -564,6 +571,7 @@ mod tests {
         assert_eq!([0, 999, 5_300, 1_234_567].map(|n| Lang::En.grouped(n)), ["0", "999", "5,300", "1,234,567"]);
         assert_eq!(Lang::De.grouped(5_300), "5.300");
         assert_eq!(Lang::Uk.grouped(5_300), "5\u{a0}300");
+        assert_eq!(Lang::Vi.grouped(5_300), "5.300");
     }
 
     #[test]
@@ -573,6 +581,7 @@ mod tests {
         assert_eq!(Lang::from_locale("zh-CN"), Lang::ZhHans);
         assert_eq!(Lang::from_locale("ja"), Lang::Ja);
         assert_eq!(Lang::from_locale("cs_CZ.UTF-8"), Lang::Cs);
+        assert_eq!(Lang::from_locale("vi-VN"), Lang::Vi);
         assert_eq!(Lang::from_locale("sv-SE"), Lang::En);
         assert_eq!(Lang::from_locale(""), Lang::En);
     }

@@ -190,7 +190,7 @@ pub fn releases() -> Result<Vec<Release>, Failure> {
 /// The `CHANGELOG_<XX>.md` suffix, as in `docs/readme`; `None` for English.
 fn changelog_suffix(lang: Lang) -> Option<&'static str> {
     Some(match lang {
-        Lang::En => return None,
+        Lang::En | Lang::Vi => return None,
         Lang::Uk => "UK",
         Lang::Ru => "RU",
         Lang::De => "DE",
@@ -575,7 +575,7 @@ mod tests {
         for lang in Lang::ALL {
             match changelog_suffix(lang) {
                 Some(suffix) => assert!(readme.join(format!("README_{suffix}.md")).is_file(), "{lang:?}"),
-                None => assert_eq!(lang, Lang::En),
+                None => assert!(matches!(lang, Lang::En | Lang::Vi)),
             }
         }
     }

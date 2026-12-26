@@ -27,6 +27,7 @@
         <string>pl</string>
         <string>id</string>
         <string>cs</string>
+        <string>vi</string>
     </array>
     <!-- A double click on a licence file opens the app; main.rs takes the file in `on_open_files`. -->
     <key>CFBundleDocumentTypes</key>
