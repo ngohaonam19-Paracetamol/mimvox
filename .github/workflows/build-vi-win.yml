@@ -1,0 +1,63 @@
+name: Build Mimvox Vietnamese (Windows x64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_BUILD_JOBS: "4"
+  MIMVOX_MEET: hevlich.com:7862
+
+jobs:
+  build-win-vi:
+    name: Windows x64 (Vietnamese UI)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-latest-vi
+
+      - name: uv
+        uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Build Windows installer and stage portable folder
+        shell: pwsh
+        run: ./scripts/build/build-win.ps1 -Format setup
+
+      - name: Verify Vietnamese i18n tests
+        shell: pwsh
+        run: |
+          cargo test --release --locked -p mimvox i18n::tests
+          cargo test --release --locked -p mimvox update::tests::every_other_language_has_a_readme_suffix
+
+      - name: Package portable ZIP (for parallel clone)
+        shell: pwsh
+        run: |
+          $stage = "crates\desktop\target\setup-stage"
+          $zip = "dist\mimvox-vi-0.14.0-portable-win-x64.zip"
+          if (-not (Test-Path $stage)) {
+            Write-Error "Stage folder not found: $stage"
+            exit 1
+          }
+          Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
+          Get-ChildItem dist | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,2)}}
+
+      - name: Upload Windows Vietnamese builds
+        uses: actions/upload-artifact@v7
+        with:
+          name: mimvox-vi-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/mimvox-vi-0.14.0-portable-win-x64.zip
+            dist/*_x64-setup.exe
